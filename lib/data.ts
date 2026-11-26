@@ -2,6 +2,7 @@ import 'server-only'
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
 import { getUser } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { todayIn } from '@/lib/chapters'
 import type { AiContext, Child, Profile } from '@/lib/types'
 
@@ -20,16 +21,29 @@ export const loadMe = cache(async (allowUnonboarded: boolean = false) => {
     supabase.from('profiles').select('*').eq('id', user.id).single<Profile>(),
     supabase.from('children').select('id,name,status,date').eq('user_id', user.id).order('date', { ascending: true }),
   ])
-  if (!profile) redirect('/login?error=' + encodeURIComponent('We could not load your profile. Please sign in again.'))
-  if (!profile.onboarded_at && !allowUnonboarded) redirect('/onboarding')
+  let me = profile
+  if (!me) {
+    // The sign-up trigger should have created this row. If it didn't, create it now so she is never stuck.
+    try {
+      const admin = createAdminClient()
+      await admin.from('profiles').upsert({ id: user.id }, { onConflict: 'id', ignoreDuplicates: true })
+      const { data: retry } = await supabase.from('profiles').select('*').eq('id', user.id).single<Profile>()
+      me = retry
+    } catch (e) {
+      console.error('Could not create missing profile', e)
+    }
+  }
+  if (!me) redirect('/login?error=' + encodeURIComponent('We could not load your profile. Please sign in again.'))
+  const profile2 = me
+  if (!profile2.onboarded_at && !allowUnonboarded) redirect('/onboarding')
 
-  profile.ai_context = { ...DEFAULT_CTX, ...((profile.ai_context ?? {}) as Partial<AiContext>) }
+  profile2.ai_context = { ...DEFAULT_CTX, ...((profile2.ai_context ?? {}) as Partial<AiContext>) }
   return {
     supabase,
     user,
-    profile,
+    profile: profile2,
     children: (children ?? []) as Child[],
-    today: todayIn(profile.timezone || 'America/New_York'),
+    today: todayIn(profile2.timezone || 'America/New_York'),
   }
 })
 
