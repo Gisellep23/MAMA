@@ -15,8 +15,8 @@
   --line: light-dark(#e6d8d1, #3a2c29);
   --gold: #c9a35a;
   --sh: 0 10px 30px light-dark(rgba(79, 50, 46, 0.08), rgba(0, 0, 0, 0.35));
-  --serif: var(--font-serif), Georgia, serif;
-  --sans: var(--font-sans), system-ui, sans-serif;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Nunito Sans', system-ui, sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }

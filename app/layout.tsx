@@ -1,15 +1,9 @@
 import type { Metadata, Viewport } from 'next'
-import { Playfair_Display, Nunito_Sans } from 'next/font/google'
 import './globals.css'
 
-const serif = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  style: ['normal', 'italic'],
-  variable: '--font-serif',
-  display: 'swap',
-})
-const sans = Nunito_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
+// Brand fonts load from Google Fonts in the browser, so a font-server hiccup can never fail a build.
+const FONTS =
+  'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap'
 
 export const metadata: Metadata = {
   title: { default: 'MAMA — One platform. Every chapter.', template: '%s · MAMA' },
@@ -30,7 +24,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link rel="stylesheet" href={FONTS} />
+      </head>
       <body>{children}</body>
     </html>
   )
