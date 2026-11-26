@@ -3,7 +3,9 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getUser } from '@/lib/supabase/server'
 import { todayIn } from '@/lib/chapters'
 import { buildContext, systemPrompt } from '@/lib/ai/prompt'
-import type { Child, Profile, Task } from '@/lib/types'
+import type { AiContext, Child, Profile, Task } from '@/lib/types'
+
+const DEFAULT_CTX: AiContext = { chapter: true, children: true, tasks: true, food: true, mood: true }
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -25,7 +27,7 @@ export async function POST(request: NextRequest) {
 
   const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single<Profile>()
   if (!profile) return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
-  profile.ai_context = { chapter: true, children: true, tasks: true, food: true, mood: true, ...(profile.ai_context ?? {}) }
+  profile.ai_context = { ...DEFAULT_CTX, ...((profile.ai_context ?? {}) as Partial<AiContext>) }
   const today = todayIn(profile.timezone || 'America/New_York')
 
   // MAMA Free has a daily message limit; Plus and Family do not.

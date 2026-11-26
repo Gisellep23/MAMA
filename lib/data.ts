@@ -23,7 +23,7 @@ export const loadMe = cache(async (allowUnonboarded: boolean = false) => {
   if (!profile) redirect('/login?error=' + encodeURIComponent('We could not load your profile. Please sign in again.'))
   if (!profile.onboarded_at && !allowUnonboarded) redirect('/onboarding')
 
-  profile.ai_context = { ...DEFAULT_CTX, ...(profile.ai_context ?? {}) }
+  profile.ai_context = { ...DEFAULT_CTX, ...((profile.ai_context ?? {}) as Partial<AiContext>) }
   return {
     supabase,
     user,
