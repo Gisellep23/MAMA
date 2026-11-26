@@ -1,4 +1,5 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
+import type { User } from '@supabase/supabase-js'
 
 type CookieToSet = { name: string; value: string; options: CookieOptions }
 import { NextResponse, type NextRequest } from 'next/server'
@@ -8,10 +9,17 @@ const PROTECTED = ['/dashboard', '/ai', '/family', '/plan', '/settings', '/onboa
 /** Refreshes the Supabase session cookie on every request and guards signed-in areas. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request })
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !key) {
+    // Misconfigured environment: keep the public site up instead of failing every request.
+    console.error('Supabase environment variables are missing')
+    return response
+  }
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    key,
     {
       cookies: {
         getAll() {
@@ -27,9 +35,13 @@ export async function updateSession(request: NextRequest) {
   )
 
   // Do not put code between createServerClient and getUser: it keeps the session fresh.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  let user: User | null = null
+  try {
+    const { data } = await supabase.auth.getUser()
+    user = data.user
+  } catch (e) {
+    console.error('Supabase session refresh failed', e)
+  }
 
   const path = request.nextUrl.pathname
   if (!user && PROTECTED.some((p) => path === p || path.startsWith(p + '/'))) {
