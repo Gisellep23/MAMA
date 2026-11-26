@@ -27,7 +27,7 @@ export default async function Dashboard() {
     supabase.from('mood_checkins').select('mood').eq('user_id', user.id).eq('day', today).maybeSingle(),
   ])
   const mood = moodRow?.mood as string | undefined
-  const leftToday = (tasks ?? []).filter((t) => t.date === today).length
+  const leftToday = ((tasks ?? []) as Task[]).filter((t) => t.date === today).length
   const hour = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: profile.timezone }).format(new Date()))
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
   const name = profile.first_name || 'Mama'

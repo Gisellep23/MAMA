@@ -14,7 +14,7 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .limit(40)
-  const history = (data ?? []).reverse().map((m) => ({ id: m.id as string, role: m.role as 'user' | 'assistant', content: m.content as string }))
+  const history = ((data ?? []) as { id: string; role: string; content: string }[]).reverse().map((m) => ({ id: m.id as string, role: m.role as 'user' | 'assistant', content: m.content as string }))
 
   const baby = children.filter((c) => c.status === 'born').sort((a, b) => b.date.localeCompare(a.date))[0]
   const chapterAsk: Record<string, string> = {

@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
 const site = () => process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-const back = (path: string, error: string) => redirect(`${path}?error=${encodeURIComponent(error)}`)
+const back = (path: string, error: string): never => redirect(`${path}?error=${encodeURIComponent(error)}`)
 
 export async function signUp(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim()
